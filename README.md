@@ -47,6 +47,8 @@ Instead of searching everywhere for the most used variables, these are provided 
 
 ## Version History
 
+From 1.0.8 on, see [CHANGELOG.md](CHANGELOG.md).
+
 ### 1.0.7
 
 - Added basic tests. Fixed macOS OS.uuid. Improved HW family facilities. 

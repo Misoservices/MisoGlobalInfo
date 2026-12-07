@@ -18,61 +18,27 @@ import UIKit
 #endif
 
 public extension GlobalInfo {
+    /// Information about the operating system.
     struct OS {
+        /// Localized, human-readable system version. Not meant to be parsed.
         public static var localizedVersion: String {
             ProcessInfo.processInfo.operatingSystemVersionString
         }
 
+        /// Major system version.
         public static let majorVersion: Int = {
-            #if os(macOS)
-            return ProcessInfo.processInfo.operatingSystemVersion.majorVersion
-            #else
-
-            #if os(watchOS)
-            let components = WKInterfaceDevice.current().systemVersion.components(separatedBy: ".")
-            #else
-            let components = UIDevice.current.systemVersion.components(separatedBy: ".")
-            #endif
-            guard components.count > 0 else {
-                return 0
-            }
-            return Int(components[0]) ?? 0
-            #endif
+            ProcessInfo.processInfo.operatingSystemVersion.majorVersion
         }()
 
+        /// Minor system version.
         public static let minorVersion: Int = {
-            #if os(macOS)
-            return ProcessInfo.processInfo.operatingSystemVersion.minorVersion
-            #else
-
-            #if os(watchOS)
-            let components = WKInterfaceDevice.current().systemVersion.components(separatedBy: ".")
-            #else
-            let components = UIDevice.current.systemVersion.components(separatedBy: ".")
-            #endif
-            guard components.count > 1 else {
-                return 0
-            }
-            return Int(components[1]) ?? 0
-            #endif
+            ProcessInfo.processInfo.operatingSystemVersion.minorVersion
         }()
 
+        /// Patch system version, `nil` when it is zero.
         public static let patchVersion: Int? = {
-            #if os(macOS)
             let patch = ProcessInfo.processInfo.operatingSystemVersion.patchVersion
             return patch > 0 ? patch : nil
-            #else
-
-            #if os(watchOS)
-            let components = WKInterfaceDevice.current().systemVersion.components(separatedBy: ".")
-            #else
-            let components = UIDevice.current.systemVersion.components(separatedBy: ".")
-            #endif
-            guard components.count > 2 else {
-                return nil
-            }
-            return Int(components[2])
-            #endif
         }()
 
         #if os(macOS)
@@ -116,6 +82,8 @@ public extension GlobalInfo {
         // property. Use of that property requires you to follow the guidelines set forth
         // in the class discussion for the proper use of that identifier. For more
         // information, see ASIdentifierManager.
+        /// Bytes identifying the device: the 6-byte primary network address on macOS, the 16 bytes of
+        /// `identifierForVendor` elsewhere. `nil` when unavailable. Never use it for advertising.
         @available(watchOS 6.2, *)
         public static let uuid: Data? = {
             #if os(macOS)
@@ -124,19 +92,14 @@ public extension GlobalInfo {
             
             // iOS / watchOS
             #if os(watchOS)
-            guard let uuid = WKInterfaceDevice.current().identifierForVendor?.uuid else {
-                return nil
-            }
+            let vendor = WKInterfaceDevice.current().identifierForVendor
             #else
-            guard let uuid = UIDevice.current.identifierForVendor?.uuid else {
-                return nil
-            }
+            // UIDevice is declared MainActor, but this property must stay readable from any isolation:
+            // the two public getters are read through key-value coding.
+            let device = (UIDevice.self as AnyObject).value(forKey: "currentDevice") as? NSObject
+            let vendor = device?.value(forKey: "identifierForVendor") as? UUID
             #endif
-            
-            let addr = withUnsafePointer(to: uuid) { (p) -> UnsafeRawPointer in
-                UnsafeRawPointer(p)
-            }
-            return Data(bytes: addr, count: 16) as Data?
+            return vendor.map { id in withUnsafeBytes(of: id.uuid) { Data($0) } }
 
             #endif
         }()

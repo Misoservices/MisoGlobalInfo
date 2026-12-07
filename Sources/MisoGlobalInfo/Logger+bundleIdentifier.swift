@@ -13,14 +13,19 @@ import Foundation
 
 @available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *)
 public extension Logger {
+    /// Creates a logger whose subsystem is the main bundle identifier.
+    /// - Parameter category: The logger category.
     init(category: String) {
         self.init(subsystem: GlobalInfo.App.bundleIdentifier ?? "No bundleIdentifier",
                   category: category)
     }
+    /// Creates a logger whose category is the file name without its extension.
+    /// - Parameter file: Usually `#file`.
     init(file: String /* = #file */) {
         self.init(category: URL(string: file)?.deletingPathExtension().lastPathComponent ?? "No filename")
     }
 
+    /// Logs one info line describing the app, its build, the hardware and the system.
     static func logAppContext() {
         let logger = Logger(category: "GlobalInfo")
         let patchVersionString: String?
@@ -33,7 +38,7 @@ public extension Logger {
         \(GlobalInfo.App.displayName ?? GlobalInfo.App.processPathName ?? "[no process info]", privacy: .public) \
         \(GlobalInfo.App.bundleShortVersion ?? "[no version]", privacy: .public) \
         (\(GlobalInfo.App.bundleVersionAsInt, privacy: .public)) \
-        (\(GlobalInfo.App.buildArchitecture ?? "[Unknown architecture], privacy: .public")\
+        (\(GlobalInfo.App.buildArchitecture ?? "[Unknown architecture]", privacy: .public)\
         \(GlobalInfo.App.isRunningTests ? ", XCTest" : "", privacy: .public)\
         \(GlobalInfo.App.isPreview ? ", Preview" : "", privacy: .public)\
         \(GlobalInfo.App.isMacCatalyst ? ", Mac Catalyst" : "", privacy: .public)\
@@ -48,12 +53,11 @@ public extension Logger {
         """)
     }
 
-    private static var _logAppContextDone = false
+    // A lazy static is initialized exactly once, whatever the thread.
+    private static let appContextLogged: Void = logAppContext()
+
+    /// Calls `logAppContext()` the first time only. Safe to call from any thread.
     static func logAppContextOnce() {
-        guard !_logAppContextDone else {
-            return
-        }
-        _logAppContextDone = true
-        logAppContext()
+        _ = appContextLogged
     }
 }

@@ -18,4 +18,14 @@ final class LoggerTests: XCTestCase {
         let logger = Logger(category: "LoggerTests")
         logger.log("Test Logging")
     }
+
+    func testLoggerFromFile() throws {
+        Logger(file: #file).log("Test Logging")
+    }
+
+    func testLogAppContextOnceFromManyThreads() throws {
+        DispatchQueue.concurrentPerform(iterations: 8) { _ in
+            Logger.logAppContextOnce()
+        }
+    }
 }

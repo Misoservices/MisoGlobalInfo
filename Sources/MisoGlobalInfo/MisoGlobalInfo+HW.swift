@@ -11,21 +11,36 @@ import Foundation
 import MachO
 
 public extension GlobalInfo {
+    /// Information about the hardware.
     struct HW {
-        public enum Family: CustomStringConvertible {
+        /// A family of Apple devices, deduced from a model identifier.
+        public enum Family: CustomStringConvertible, Sendable {
+            /// A model that matches no known family.
             case unknown
+            /// AirPods.
             case airPods
+            /// AirTag.
             case airTag
+            /// Apple TV.
             case appleTV
+            /// Apple Vision.
             case appleVision
+            /// HomePod.
             case homePod
+            /// A physical Mac.
             case mac
+            /// iPad.
             case iPad
+            /// iPhone.
             case iPhone
+            /// iPod.
             case iPod
+            /// A virtual Mac.
             case virtualMachine
+            /// Apple Watch.
             case watch
 
+            /// English name of the family.
             public var description: String {
                 switch self {
                     case .unknown: return "Unknown"
@@ -70,6 +85,7 @@ public extension GlobalInfo {
             }
         }
 
+        /// Model identifier reported by the system (the host's in a simulator).
         public static let modelIdentifier: String? = {
             var mib: [Int32]
             if #available(iOS 17.0, macOS 14.0, watchOS 10.0, tvOS 17.0, *) {
@@ -88,13 +104,16 @@ public extension GlobalInfo {
                   resultPtr[size - 1] == 0 else {
                 return nil
             }
-            return String(cString: resultPtr)
+            return String(decoding: resultPtr.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) },
+                          as: UTF8.self)
         }()
 
+        /// Family of `modelIdentifier`.
         public static let systemFamily: Family? = {
             Family(from: modelIdentifier)
         }()
 
+        /// Whether the code was compiled for a simulator.
         public static let isSimulator: Bool = {
             #if targetEnvironment(simulator)
             return true
@@ -103,13 +122,16 @@ public extension GlobalInfo {
             #endif
         }()
 
+        /// Model identifier of the simulated device, `nil` outside a simulator.
         public static let simulatorModelIdentifier: String? = {
             ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
         }()
+        /// Family of `simulatorModelIdentifier`.
         public static let simulatorFamily: Family? = {
             Family(from: simulatorModelIdentifier)
         }()
 
+        /// The simulated family in a simulator, else the system family, else `.unknown`.
         public static let family: Family = {
             if isSimulator,
                let simulatorFamily = simulatorFamily {

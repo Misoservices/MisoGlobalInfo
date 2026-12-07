@@ -9,5 +9,6 @@
 
 import Foundation
 
+/// Namespace for basic information about the app (`App`), the hardware (`HW`) and the system (`OS`).
 public struct GlobalInfo {
 }
