@@ -1,5 +1,5 @@
 //
-//  MisoGlobalInfo.swift
+//  Logger+bundleIdentifier.swift
 //  MisoGlobalInfo
 //
 //  Created by Michel Donais on 2020-12-24.
@@ -22,7 +22,14 @@ public extension Logger {
     /// Creates a logger whose category is the file name without its extension.
     /// - Parameter file: Usually `#file`.
     init(file: String /* = #file */) {
-        self.init(category: URL(string: file)?.deletingPathExtension().lastPathComponent ?? "No filename")
+        self.init(category: Self.category(fromFile: file))
+    }
+
+    /// The file name of `file` without its extension, "No filename" when empty.
+    /// Works for paths with spaces, which `URL(string:)` rejects.
+    static func category(fromFile file: String) -> String {
+        let name = ((file as NSString).lastPathComponent as NSString).deletingPathExtension
+        return name.isEmpty ? "No filename" : name
     }
 
     /// Logs one info line describing the app, its build, the hardware and the system.
