@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.0 (2026-12-07)
+
 - Requires a Swift 6.2 toolchain (Xcode 26 or later): `swift-tools-version` 6.2 (was 5.6), Swift 6 language mode,
   warnings as errors. The public API keeps its isolation (no `MainActor` default).
 - Doc comments for every public symbol; unit tests for the argument parsing, the device families and the OS version.
