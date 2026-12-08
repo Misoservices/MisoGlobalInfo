@@ -4,13 +4,27 @@
 
 Instead of searching everywhere for the most used variables, these are provided here.
 
+### Installation
+
+Swift Package Manager, in `Package.swift`:
+
+```swift
+.package(url: "https://github.com/Misoservices/MisoGlobalInfo.git", from: "1.0.0"),
+```
+
+then add `"MisoGlobalInfo"` to your target's dependencies and `import MisoGlobalInfo`.
+
+Requirements: a Swift 6.2 toolchain (Xcode 26 or later). The package declares no minimum platform; the `Logger`
+extensions need macOS 11, iOS 14, tvOS 14 or watchOS 7.
+
 ### Main app's bundle info
 
 - Application name: `GlobalInfo.App.displayName`
 - Copyright: `GlobalInfo.App.copyright`
 - Identifier: `GlobalInfo.App.bundleIdentifier`
 - Version: `GlobalInfo.App.bundleShortVersion`,  `GlobalInfo.App.bundleVersion`, and `GlobalInfo.App.bundleVersionAsInt`.
-- Environment: `GlobalInfo.App.isiOSOnMac`, `GlobalInfo.App.isMacCatalyst`, `GlobalInfo.App.isMacAppleSiliconNativeCode`.
+- Environment: `GlobalInfo.App.isiOSOnMac`, `GlobalInfo.App.isMacCatalyst`, `GlobalInfo.App.isMacAppleSiliconNativeCode`,
+  `GlobalInfo.App.isRosetta`.
 - Execution environment: `GlobalInfo.App.isPreview`, `GlobalInfo.App.isRunningTests`
 - Build architecture: `GlobalInfo.App.buildArchitecture`
 
@@ -35,7 +49,8 @@ Instead of searching everywhere for the most used variables, these are provided 
 ### App store receipt validation
 
 - App store receipt retrieval: `GlobalInfo.App.appStoreReceiptURL` and `GlobalInfo.App.appStoreReceipt`
-- identifierForVendor's UUID retrieval (not for advertisement): `GlobalInfo.OS.uuid`
+- Device identifier for receipt validation (not for advertising): `GlobalInfo.OS.uuid`, the 16 bytes of
+  `identifierForVendor` on iOS, tvOS, watchOS and visionOS, the 6-byte primary network address on macOS
 
 ### macOS 11 / iOS 14 Logger support
 
@@ -51,7 +66,7 @@ From 1.0.8 on, see [CHANGELOG.md](CHANGELOG.md).
 
 ### 1.0.7
 
-- Added basic tests. Fixed macOS OS.uuid. Improved HW family facilities. 
+- Added basic tests. Fixed macOS OS.uuid. Improved HW family facilities.
 
 ### 1.0.6
 
