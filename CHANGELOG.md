@@ -2,9 +2,16 @@
 
 ## Unreleased
 
-- Onboarded to the tools family: Swift 6 language mode, swift-tools-version 6.2 (was 5.6), warnings as errors, doc comments and unit tests for every public symbol, CLAUDE.md. No MainActor default isolation, which would change the public API isolation. `GlobalInfo.HW.Family` is now `Sendable`. `OS.majorVersion`, `minorVersion` and `patchVersion` come from `ProcessInfo` on every platform (Mac Catalyst now reports the macOS patch number). `Logger.logAppContextOnce()` is thread-safe (MCK-0474)
-- Fixed: `App.argumentValue` crashed when there was no launch argument (`hasArgument` too with an empty override), and `Logger.logAppContext()` redacted the build architecture (MCK-0474)
-- Fixed: `Logger(file:)` fell back to the category "No filename" when the file name contained a space
+- Requires a Swift 6.2 toolchain (Xcode 26 or later): `swift-tools-version` 6.2 (was 5.6), Swift 6 language mode,
+  warnings as errors. The public API keeps its isolation (no `MainActor` default).
+- Doc comments for every public symbol; unit tests for the argument parsing, the device families and the OS version.
+- `GlobalInfo.HW.Family` is now `Sendable`.
+- `OS.majorVersion`, `minorVersion` and `patchVersion` now come from `ProcessInfo` on every platform (before, from
+  `UIDevice` or `WKInterfaceDevice` outside macOS). Values can differ under Mac Catalyst and for iOS apps on a Mac.
+- `Logger.logAppContextOnce()` is thread-safe.
+- Fixed: `App.argumentValue` crashed when there was no launch argument (`hasArgument` too with an empty override).
+- Fixed: `Logger.logAppContext()` redacted the build architecture.
+- Fixed: `Logger(file:)` fell back to the category "No filename" when the file name contained a space.
 
 ## 1.0.8 (2026-06-14)
 
