@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `OS.uuid` no longer remembers a failed lookup (it retries on the next read) and no longer force-casts or reads `UIDevice` through key-value coding.
+- README: version history without internal ticket numbers.
+
 ## 1.1.0 (2026-12-07)
 
 - Requires a Swift 6.2 toolchain (Xcode 26 or later): `swift-tools-version` 6.2 (was 5.6), Swift 6 language mode,

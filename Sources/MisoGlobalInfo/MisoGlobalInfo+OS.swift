@@ -65,7 +65,7 @@ public extension GlobalInfo {
                 var parentService: io_object_t = IO_OBJECT_NULL
                 if IORegistryEntryGetParentEntry(interface, kIOServicePlane, &parentService) == KERN_SUCCESS {
                     if let retrievedMacAddress = IORegistryEntryCreateCFProperty(parentService, "IOMACAddress" as CFString, kCFAllocatorDefault, 0) {
-                        result = (retrievedMacAddress.takeRetainedValue() as! CFData) as Data
+                        result = retrievedMacAddress.takeRetainedValue() as? Data
                     }
                     IOObjectRelease(parentService)
                 }
@@ -85,24 +85,44 @@ public extension GlobalInfo {
         /// Bytes identifying the device: the 6-byte primary network address on macOS, the 16 bytes of
         /// `identifierForVendor` elsewhere. `nil` when unavailable. Never use it for advertising.
         @available(watchOS 6.2, *)
-        public static let uuid: Data? = {
+        public static var uuid: Data? {
+            if let cached = uuidCache.value { return cached }
+            let computed = computeUuid()
+            // A failed lookup (for example before the first unlock) is not remembered: the next read retries.
+            if computed != nil { uuidCache.value = computed }
+            return computed
+        }
+
+        private final class UuidCache: @unchecked Sendable {
+            private let lock = NSLock()
+            private var stored: Data?
+            var value: Data? {
+                get { lock.lock(); defer { lock.unlock() }; return stored }
+                set { lock.lock(); defer { lock.unlock() }; stored = newValue }
+            }
+        }
+        private static let uuidCache = UuidCache()
+
+        private static func computeUuid() -> Data? {
             #if os(macOS)
             return macUuid()
             #else
-            
+
             // iOS / watchOS
             #if os(watchOS)
             let vendor = WKInterfaceDevice.current().identifierForVendor
             #else
             // UIDevice is declared MainActor, but this property must stay readable from any isolation:
-            // the two public getters are read through key-value coding.
-            let device = (UIDevice.self as AnyObject).value(forKey: "currentDevice") as? NSObject
-            let vendor = device?.value(forKey: "identifierForVendor") as? UUID
+            // hop to the main thread when needed.
+            let read: @MainActor () -> UUID? = { UIDevice.current.identifierForVendor }
+            let vendor: UUID? = Thread.isMainThread
+                ? MainActor.assumeIsolated(read)
+                : DispatchQueue.main.sync { MainActor.assumeIsolated(read) }
             #endif
             return vendor.map { id in withUnsafeBytes(of: id.uuid) { Data($0) } }
 
             #endif
-        }()
+        }
 
     }
 }
