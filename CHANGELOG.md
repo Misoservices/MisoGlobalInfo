@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.1 (2026-12-13)
+
 - `OS.uuid` no longer remembers a failed lookup (it retries on the next read) and no longer force-casts or reads `UIDevice` through key-value coding.
 - README: version history without internal ticket numbers.
 
