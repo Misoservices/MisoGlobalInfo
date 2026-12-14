@@ -74,30 +74,30 @@ From 1.0.8 on, see [CHANGELOG.md](CHANGELOG.md).
 
 ### 1.0.5
 
-- OSS-74 Execute complex operations only once
-- OSS-75 Add one-liner app info logging
-- OSS-76 Add command-line arguments parsing
-- OSS-77 Add Rosetta detection
-- OSS-78 Add OS version detection
+- Execute complex operations only once
+- Add one-liner app info logging
+- Add command-line arguments parsing
+- Add Rosetta detection
+- Add OS version detection
 
 ### 1.0.4
 
-- OSS-73 Added isPreview and isRunningTests to App
+- Added isPreview and isRunningTests to App
 
 ### 1.0.3
 
-- OSS-72 Added `Logger(file: #file)` simplification
+- Added `Logger(file: #file)` simplification
 
 ### 1.0.2
 
 - Added version history.
-- OSS-69 Removed `GlobalInfo.App.hasAppStoreReceipt` as it breaks Apple suggestion for file retrieval's good practice. `Data` will return `nil` if invalid.
-- OSS-70 Added macOS app environment information (running an iOS app on Mac, running on Mac Catalyst, running an Apple Silicon native version).
+- Removed `GlobalInfo.App.hasAppStoreReceipt` as it breaks Apple suggestion for file retrieval's good practice. `Data` will return `nil` if invalid.
+- Added macOS app environment information (running an iOS app on Mac, running on Mac Catalyst, running an Apple Silicon native version).
 
 ### 1.0.1
 
-- OSS-68 Added simple `Logger` for macOS 11 / IOS 14
-- OSS-67 Improved `sysctl` calls for macOS
+- Added simple `Logger` for macOS 11 / IOS 14
+- Improved `sysctl` calls for macOS
 
 ### 1.0.0
 
